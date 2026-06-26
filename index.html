@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Purple Leaderboard</title>
+  <style>
+    :root {
+      --bg-main: #0b0614;
+      --bg-panel: #1a1030;
+      --bg-header: #3b1f6b;
+      --accent: #b57cff;
+      --accent-soft: #7c4bd9;
+      --text-main: #ffffff;
+      --text-muted: #c7b7ff;
+      --border-soft: #3f2a6f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #2a1455 0, #05030a 55%);
+      color: var(--text-main);
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    /* LEFT PANEL */
+    .side-panel {
+      width: 260px;
+      background: #140a26;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid rgba(181, 124, 255, 0.4);
+      box-shadow: 0 0 25px rgba(0,0,0,0.5);
+      height: fit-content;
+    }
+
+    .side-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* SCROLLABLE PLACEMENT LIST */
+    .placement-scroll {
+      max-height: 150px; /* shows 1st–5th */
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .placement-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .placement-scroll::-webkit-scrollbar-thumb {
+      background: #7c4bd9;
+      border-radius: 10px;
+    }
+
+    .placement-list {
+      list-style: none;
+    }
+
+    .placement-list li {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    /* MAIN LEADERBOARD */
+    .leaderboard-wrapper {
+      flex: 1;
+      background: linear-gradient(145deg, #140a26, #1f1238);
+      border-radius: 18px;
+      padding: 20px 24px;
+      box-shadow:
+        0 0 40px rgba(0, 0, 0, 0.7),
+        0 0 60px rgba(181, 124, 255, 0.25);
+      border: 1px solid rgba(181, 124, 255, 0.4);
+    }
+
+    .leaderboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .leaderboard-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .search-input {
+      background: #12091f;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 6px 12px;
+      color: var(--text-main);
+      font-size: 13px;
+      min-width: 180px;
+      outline: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-panel);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    thead {
+      background: var(--bg-header);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th {
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(63, 42, 111, 0.6);
+      transition: background 0.15s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(181, 124, 255, 0.08);
+    }
+
+    .rank-cell {
+      width: 60px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .player-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .player-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .player-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .globe-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #4ef1ff 0, #0b6b7f 40%, #021b22 100%);
+      box-shadow: 0 0 6px rgba(78, 241, 255, 0.7);
+      flex-shrink: 0;
+    }
+
+    .stat-cell {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .points-cell {
+      text-align: center;
+      font-weight: 600;
+      color: #ffd86b;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LEFT PANEL -->
+  <div class="side-panel">
+    <div class="side-title">View Point Placement</div>
+
+    <div class="placement-scroll">
+      <ul class="placement-list">
+        <li><span>1st</span><span>65</span></li>
+        <li><span>2nd</span><span>56</span></li>
+        <li><span>3rd</span><span>52</span></li>
+        <li><span>4th</span><span>48</span></li>
+        <li><span>5th</span><span>44</span></li>
+        <li><span>6th</span><span>40</span></li>
+        <li><span>7th</span><span>38</span></li>
+        <li><span>8th</span><span>36</span></li>
+        <li><span>9th</span><span>34</span></li>
+        <li><span>10th</span><span>32</span></li>
+        <li><span>11th</span><span>30</span></li>
+        <li><span>12th</span><span>28</span></li>
+        <li><span>13th</span><span>26</span></li>
+        <li><span>14th</span><span>24</span></li>
+        <li><span>15th</span><span>22</span></li>
+        <li><span>16th</span><span>20</span></li>
+        <li><span>17th</span><span>18</span></li>
+        <li><span>18th</span><span>16</span></li>
+        <li><span>19th</span><span>14</span></li>
+        <li><span>20th</span><span>12</span></li>
+        <li><span>21st</span><span>10</span></li>
+        <li><span>22nd</span><span>8</span></li>
+        <li><span>23rd</span><span>6</span></li>
+        <li><span>24th</span><span>4</span></li>
+        <li><span>25th</span><span>2</span></li>
+      </ul>
+    </div>
+
+    <br>
+    <div class="side-title">Elimination Points</div>
+    <ul class="placement-list">
+      <li><span>Per Elim</span><span>2</span></li>
+    </ul>
+  </div>
+
+  <!-- MAIN LEADERBOARD -->
+  <div class="leaderboard-wrapper">
+    <div class="leaderboard-header">
+      <div class="leaderboard-title">Leaderboard</div>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search Player" />
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Players</th>
+          <th>Kills</th>
+          <th>Matches</th>
+          <th>Wins</th>
+          <th>Points</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboardBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const placementPoints = [
+      65, 56, 52, 48, 44, 40,
+      38, 36, 34, 32,
+      30, 28, 26, 24, 22,
+      20, 18, 16, 14, 12,
+      10, 8, 6, 4, 2
+    ];
+
+    const KILL_POINTS = 2;
+
+    let data = [
+      { place: 1,  player: "ROMASboty!",      tag: "+ 84 Squid",         kills: 14, matches: 1, wins: 1 },
+      { place: 2,  player: "bobbyY28!!",      tag: "+ Twtt SxTur fv",    kills: 9,  matches: 1, wins: 1 },
+      { place: 3,  player: "El.grande Pikbot",tag: "+ LaQuill!",         kills: 8,  matches: 1, wins: 1 },
+      { place: 4,  player: "stubby_squish14", tag: "+ yYshmaelofgaming", kills: 7,  matches: 1, wins: 1 },
+      { place: 5,  player: "Lenkz.exe",       tag: "+ manu fv圣",        kills: 6,  matches: 1, wins: 1 },
+      { place: 6,  player: "el rickyshawn 𓅓",tag: "+ louyx!",           kills: 6,  matches: 1, wins: 1 },
+      { place: 7,  player: "ClipZ_Tommy",     tag: "+ RossielloPRIME.",  kills: 4,  matches: 1, wins: 1 },
+      { place: 8,  player: "tit0x14",         tag: "+ MARC CUCURELLA 3", kills: 17, matches: 2, wins: 1 },
+      { place: 9,  player: "Dzippy 𓅓𓅓𓅓?", tag: "+ bess_Lakle",       kills: 10, matches: 2, wins: 1 },
+      { place: 10, player: "Lennox 9",        tag: "+ Denisfv.",         kills: 10, matches: 2, wins: 1 },
+      { place: 11, player: "lamine yum yum",  tag: "+ FekirSZN",         kills: 27, matches: 4, wins: 1 },
+      { place: 12, player: "purky",           tag: "+ sup bobbyy",       kills: 10, matches: 2, wins: 1 },
+    ];
+
+    function calculatePoints() {
+      data.forEach(row => {
+        const placement = placementPoints[row.place - 1] || 0;
+        const killPoints = row.kills * KILL_POINTS;
+        row.points = placement + killPoints;
+      });
+    }
+
+    function sortByPoints() {
+      data.sort((a, b) => b.points - a.points);
+      data.forEach((row, index) => {
+        row.rank = index + 1;
+      });
+    }
+
+    function renderRows(filter = "") {
+      const tbody = document.getElementById("leaderboardBody");
+      tbody.innerHTML = "";
+
+      data
+        .filter(row =>
+          row.player.toLowerCase().includes(filter.toLowerCase()) ||
+          row.tag.toLowerCase().includes(filter.toLowerCase())
+        )
+        .forEach(row => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="rank-cell">${row.rank}</td>
+            <td class="player-cell">
+              <div class="player-main">
+                <span class="globe-icon"></span>
+                <span>${row.player}</span>
+              </div>
+              <div class="player-tag">${row.tag}</div>
+            </td>
+            <td class="stat-cell">${row.kills}</td>
+            <td class="stat-cell">${row.matches}</td>
+            <td class="stat-cell">${row.wins}</td>
+            <td class="points-cell">${row.points}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    calculatePoints();
+    sortByPoints();
+    renderRows();
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      renderRows(e.target.value);
+    });
+  </script>
+
+</body>
+</html>
+
+
+<!-- ⭐ SCROLLABLE LEADERBOARD ⭐ -->
+<div class="leaderboard-container">
+<table class="leaderboard">
+    <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Players</th>
+            <th>Kills</th>
+            <th>Matches</th>
+            <th>Wins</th>
+            <th>Points</th>
+        </tr>
+    </thead>
+
+    <tbody id="leaderboardBody">
+
+        <!-- REAL RANKS 1–12 -->
+        <tr><td>1</td><td>ROMASboty!</td><td>14</td><td>1</td><td>1</td><td>93</td></tr>
+        <tr><td>2</td><td>lamine yum yum</td><td>27</td><td>4</td><td>1</td><td>84</td></tr>
+        <tr><td>3</td><td>bobbyY28!!</td><td>9</td><td>1</td><td>1</td><td>74</td></tr>
+        <tr><td>4</td><td>tit0x14</td><td>17</td><td>2</td><td>1</td><td>70</td></tr>
+        <tr><td>5</td><td>El.grande Pikbot</td><td>8</td><td>1</td><td>1</td><td>68</td></tr>
+        <tr><td>6</td><td>stubby_squish14</td><td>7</td><td>1</td><td>1</td><td>62</td></tr>
+        <tr><td>7</td><td>Lenkz.exe</td><td>6</td><td>1</td><td>1</td><td>56</td></tr>
+        <tr><td>8</td><td>Dzippy</td><td>10</td><td>2</td><td>1</td><td>54</td></tr>
+        <tr><td>9</td><td>el rickyshawn</td><td>6</td><td>1</td><td>1</td><td>52</td></tr>
+        <tr><td>10</td><td>Lennox 9</td><td>10</td><td>2</td><td>1</td><td>52</td></tr>
+        <tr><td>11</td><td>purky</td><td>10</td><td>2</td><td>1</td><td>48</td></tr>
+        <tr><td>12</td><td>Clipz_Tommy</td><td>4</td><td>1</td><td>1</td><td>46</td></tr>
+
+    </tbody>
+</table>
+</div>
+
+<style>
+/* ⭐ SCROLLABLE CONTAINER ⭐ */
+.leaderboard-container {
+    max-height: 600px;
+    overflow-y: scroll;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+/* ⭐ TABLE STYLE ⭐ */
+.leaderboard {
+    width: 100%;
+    border-collapse: collapse;
+    color: white;
+}
+
+.leaderboard th {
+    background: rgba(255,255,255,0.1);
+    padding: 10px;
+    font-size: 18px;
+}
+
+.leaderboard td {
+    padding: 8px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.leaderboard tr:nth-child(even) {
+    background: rgba(255,255,255,0.03);
+}
+</style>
+
+<script>
+// ⭐ AUTO‑GENERATE RANKS 13–100 ⭐
+const tbody = document.getElementById("leaderboardBody");
+
+for (let rank = 13; rank <= 100; rank++) {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+        <td>${rank}</td>
+        <td>Your Name</td>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+    `;
+    tbody.appendChild(row);
+}
+</script>
